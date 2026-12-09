@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#2a1a10">
+  <title>Final Haftası Mangala</title>
+  <meta name="description" content="Final Haftası Mangala — Turkish Mancala with a sleep-deprived student and a Procrastination Cat.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%236b4226'/%3E%3Ccircle cx='32' cy='50' r='13' fill='%23f5e9d3'/%3E%3Ccircle cx='68' cy='50' r='13' fill='%23ff8a1f'/%3E%3C/svg%3E">
+
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-theme="night">
+  <div class="lamp" aria-hidden="true"></div>
+
+  <div class="app">
+    <!-- ================= TOP BAR ================= -->
+    <header class="topbar">
+      <div class="brand">
+        <h1 data-i18n="title">Final Haftası Mangala</h1>
+        <p class="tagline" data-i18n="subtitle">Uykusuz öğrenci vs. Prokrastinasyon Kedisi</p>
+      </div>
+
+      <div class="toolbar" role="toolbar" aria-label="Menu">
+        <div class="seg" role="radiogroup" aria-labelledby="diff-label">
+          <span id="diff-label" class="seg-label" data-i18n="difficulty">Zorluk</span>
+          <button type="button" role="radio" class="seg-btn" data-diff="easy"   data-i18n="easy">Kolay</button>
+          <button type="button" role="radio" class="seg-btn" data-diff="normal" data-i18n="normal">Normal</button>
+          <button type="button" role="radio" class="seg-btn" data-diff="hard"   data-i18n="hard">Final Savaşı</button>
+        </div>
+
+        <div class="tool-row">
+          <button type="button" class="chip primary" id="btn-new"><span aria-hidden="true">↻</span> <span data-i18n="newGame">Yeni Oyun</span></button>
+          <button type="button" class="chip" id="btn-skins" data-i18n-aria="skins" data-i18n-title="skins"><span aria-hidden="true">🪨</span><span class="chip-text" data-i18n="skins">Taş görünümleri</span><i class="dot" id="skins-dot" hidden></i></button>
+          <button type="button" class="chip round" id="btn-help" data-i18n-aria="tutorial" data-i18n-title="tutorial">?</button>
+          <button type="button" class="chip round" id="btn-mute" aria-pressed="false" data-i18n-aria="mute"><span aria-hidden="true" id="mute-icon">🔊</span></button>
+          <button type="button" class="chip round" id="btn-theme" data-i18n-aria="themeSwitch" data-i18n-title="themeSwitch"><span aria-hidden="true" id="theme-icon">🌙</span></button>
+          <button type="button" class="chip round lang" id="btn-lang" data-i18n-aria="langSwitch"><span id="lang-label">EN</span></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================= STAGE ================= -->
+    <main class="stage">
+      <!-- sticky notes on the left edge of the desk -->
+      <aside class="desk-left" aria-hidden="true">
+        <div class="note n1" data-i18n="note1">FİNAL<br>Cuma 09:00</div>
+        <div class="note n2" data-i18n="note2">GNO ≥ 2.00</div>
+        <div class="note n4" data-i18n="note4">ödev: 48 görev</div>
+      </aside>
+
+      <section class="table" aria-label="Mangala">
+        <!-- Opponent -->
+        <div class="who opp">
+          <div class="avatar" aria-hidden="true">🐈</div>
+          <div class="who-text">
+            <strong data-i18n="cat">Prokrastinasyon Kedisi</strong>
+            <span class="who-sub"><span id="cat-score">0</span> <span data-i18n="tasksLeft">görev</span> · <span id="cat-mode"></span></span>
+          </div>
+          <div class="thinking" id="thinking" hidden aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="chip-3am" id="chip-3am" hidden></div>
+        </div>
+
+        <!-- Board -->
+        <div id="board-wrap">
+          <div id="board" data-skin="eraser"></div>
+          <div id="ghost-hand" hidden aria-hidden="true">👆</div>
+        </div>
+
+        <!-- Player + GPA -->
+        <div class="who me">
+          <div class="avatar" aria-hidden="true">🧑‍🎓</div>
+          <div class="who-text">
+            <strong data-i18n="me">Uykusuz Öğrenci</strong>
+            <span class="who-sub"><span id="me-score">0</span> / 48 <span data-i18n="tasksLeft">görev</span></span>
+          </div>
+          <div class="gpa" id="gpa" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-labelledby="gpa-label">
+            <div class="gpa-head">
+              <span id="gpa-label" data-i18n="gpa">GNO</span>
+              <b id="gpa-value">0.00</b>
+              <span class="gpa-letter" id="gpa-letter">FF</span>
+            </div>
+            <div class="gpa-bar">
+              <i class="gpa-fill" id="gpa-fill"></i>
+              <i class="gpa-pass" aria-hidden="true"><span data-i18n="gpaPass">geçme notu</span></i>
+            </div>
+          </div>
+        </div>
+
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+
+        <!-- Practice coach (ghost-hand mode) -->
+        <div id="coach" class="coach" hidden>
+          <div class="coach-head">
+            <b data-i18n="practiceTitle">Alıştırma</b>
+            <span id="coach-step">1/5</span>
+            <button type="button" class="chip small" id="coach-skip" data-i18n="practiceSkip">Alıştırmayı atla</button>
+          </div>
+          <p id="coach-text" aria-live="polite"></p>
+          <button type="button" class="chip primary" id="coach-next" hidden data-i18n="practiceNext">Devam</button>
+        </div>
+      </section>
+
+      <!-- tea glass + lamp side -->
+      <aside class="desk-right" aria-hidden="true">
+        <div class="note n3" data-i18n="note3">son çay!</div>
+        <svg class="tea" viewBox="0 0 120 170" role="presentation">
+          <defs>
+            <linearGradient id="teaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e0801a"/><stop offset="1" stop-color="#8f3a0a"/>
+            </linearGradient>
+            <linearGradient id="glassShine" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".25" stop-color="#fff" stop-opacity=".05"/>
+              <stop offset=".8" stop-color="#fff" stop-opacity=".0"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="152" rx="52" ry="11" class="saucer"/>
+          <ellipse cx="60" cy="148" rx="36" ry="6" class="saucer-in"/>
+          <path d="M26 54 C26 54 28 62 34 74 C38 84 40 98 40 112 C40 128 44 140 60 140 C76 140 80 128 80 112 C80 98 82 84 86 74 C92 62 94 54 94 54 Z" class="glass"/>
+          <path d="M31 62 C34 74 44 80 44 112 C44 128 48 136 60 136 C72 136 76 128 76 112 C76 80 86 74 89 62 Z" fill="url(#teaGrad)" opacity=".92"/>
+          <path d="M26 54 C26 54 28 62 34 74 C38 84 40 98 40 112 C40 128 44 140 60 140 C76 140 80 128 80 112 C80 98 82 84 86 74 C92 62 94 54 94 54 Z" fill="url(#glassShine)"/>
+          <ellipse cx="60" cy="54" rx="34" ry="5" class="rim"/>
+          <rect x="44" y="143" width="32" height="6" rx="3" class="glass-foot"/>
+          <path class="steam s1" d="M48 40 C42 30 54 24 48 12"/>
+          <path class="steam s2" d="M62 40 C56 28 68 22 62 8"/>
+          <path class="steam s3" d="M76 40 C70 30 82 24 76 14"/>
+        </svg>
+      </aside>
+    </main>
+
+    <footer class="foot">
+      <span id="stats-line"></span>
+    </footer>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+  <!-- Tutorial -->
+  <div class="modal" id="tutorial-modal" hidden role="dialog" aria-modal="true" aria-labelledby="tut-title">
+    <div class="modal-card tut-card" tabindex="-1">
+      <div class="tut-top">
+        <h2 id="tut-title" data-i18n="tutTitle">Nasıl oynanır?</h2>
+        <button type="button" class="chip small ghost" id="tut-skip" data-i18n="skip">Atla</button>
+      </div>
+      <figure class="meme-card" id="tut-figure">
+        <div class="mc-top" id="tut-cap-top"></div>
+        <div class="mc-img" id="tut-img"></div>
+        <div class="mc-bottom" id="tut-cap-bottom"></div>
+      </figure>
+      <p class="tut-body" id="tut-body"></p>
+      <div class="dots" id="tut-dots" aria-hidden="true"></div>
+      <div class="tut-nav">
+        <button type="button" class="chip" id="tut-back" data-i18n="back">Geri</button>
+        <button type="button" class="chip primary" id="tut-next" data-autofocus data-i18n="next">İleri</button>
+      </div>
+      <p class="tut-end" id="tut-end" hidden></p>
+      <button type="button" class="linklike" id="tut-start" hidden data-i18n="startPlaying">Oyuna başla</button>
+    </div>
+  </div>
+
+  <!-- Skins -->
+  <div class="modal" id="skins-modal" hidden role="dialog" aria-modal="true" aria-labelledby="skins-title">
+    <div class="modal-card skins-card" tabindex="-1">
+      <div class="tut-top">
+        <div>
+          <h2 id="skins-title" data-i18n="skinsTitle">Taş görünümleri</h2>
+          <p class="muted" data-i18n="skinsSub">Oynadıkça yeni taşlar aç.</p>
+        </div>
+        <button type="button" class="chip round" data-close="skins-modal" data-i18n-aria="close" data-autofocus>✕</button>
+      </div>
+      <div class="skin-grid" id="skin-grid"></div>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="modal" id="result-modal" hidden role="dialog" aria-modal="true" aria-labelledby="res-title">
+    <div class="modal-card result-card" tabindex="-1">
+      <div class="res-emoji" id="res-emoji" aria-hidden="true">🎓</div>
+      <h2 id="res-title"></h2>
+      <p id="res-text"></p>
+      <div class="res-score">
+        <div><span data-i18n="youHad">Sen</span><b id="res-me">0</b></div>
+        <div><span data-i18n="catHad">Kedi</span><b id="res-cat">0</b></div>
+      </div>
+      <ul class="res-unlocks" id="res-unlocks"></ul>
+      <div class="tut-nav">
+        <button type="button" class="chip" data-close="result-modal" data-i18n="close">Kapat</button>
+        <button type="button" class="chip primary" id="res-again" data-autofocus data-i18n="playAgain">Tekrar oyna</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= OVERLAYS ================= -->
+  <div id="meme-layer" aria-hidden="true"></div>
+  <div id="glitch" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div id="toasts" role="status" aria-live="polite"></div>
+
+  <!-- scripts: order matters -->
+  <script src="js/config.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/motion.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/memes.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/skins.js"></script>
+  <script src="js/tutorial.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
