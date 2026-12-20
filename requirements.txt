@@ -1,0 +1,5 @@
+# Install with: pip install -r requirements.txt
+# Python 3.10 or newer is needed.
+
+pygame>=2.5   # game window (game.py)
+pytest>=8.0   # tests (tests/)
