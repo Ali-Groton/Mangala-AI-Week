@@ -17,8 +17,8 @@ You need **Python 3.10 or newer** ([python.org/downloads](https://www.python.org
 
 1. Download the project:
    ```
-   git clone https://github.com/Ali-Groton/Mangala-AI-Week.git
-   cd Mangala-AI-Week
+   git clone https://github.com/Ali-Groton/Mangala-Project.git
+   cd Mangala-Project
    ```
    (Or on GitHub: **Code → Download ZIP**, unzip it and open a terminal in the folder.)
 2. Install the libraries:
